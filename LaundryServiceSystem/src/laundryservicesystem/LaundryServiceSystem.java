@@ -5,31 +5,21 @@
  */
 package laundryservicesystem;
 
-/**
- *
- * @author ziadb
- */
-import java.time.YearMonth;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+
 public class LaundryServiceSystem {
 
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String[] args) {
-        OrderProcessing orderProcessing = new OrderProcessing();
-        BalanceAdjustment balanceAdjustment = new BalanceAdjustment();
-        SubscriptionManagement subscriptionManagement = new SubscriptionManagement();
-        FinancialReport financialReporting = new FinancialReport();
+        System.out.println("Welcome to White Phil Laundry Ssystem!");
+//        OrderProcessing orderProcessing = new OrderProcessing();
+//        BalanceAdjustment balanceAdjustment = new BalanceAdjustment();
+//        SubscriptionManagement subscriptionManagement = new SubscriptionManagement();
+//        FinancialReport financialReporting = new FinancialReport();
 
-        // Example of calling the methods after implementation
-        // Order order = orderProcessing.createOrder(...);
-        // boolean result = balanceAdjustment.adjustBalance(...);
-        // Subscription subscription =
-        //         subscriptionManagement.purchaseSubscription(...);
-        // MonthlyReport report =
-        //         financialReporting.generateMonthlyReport(
-        //                 YearMonth.now());
     }
+    
 }
-
 
