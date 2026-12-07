@@ -7,7 +7,7 @@ package laundryservicesystem;
 
 /**
  *
- * @author ziadb
+ * @author alhar
  */
 import java.time.LocalDate;
 public class BalanceAdjustment {
