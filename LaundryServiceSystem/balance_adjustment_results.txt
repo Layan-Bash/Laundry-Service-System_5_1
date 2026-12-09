@@ -1,0 +1,4 @@
+Sara balance: 0.0
+Sara subscription credit: 60.0
+Noura balance: -70.0
+Reem balance: -40.0
