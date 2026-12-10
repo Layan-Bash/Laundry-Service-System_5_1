@@ -1,0 +1,22 @@
+================================================
+  White Phil Laundry - Monthly Financial Report
+  Month: 2026-12
+================================================
+
+COLLECTED INCOME BY PAYMENT METHOD
+------------------------------------------------
+Direct                         20.00 SAR
+Subscription Purchases        100.00 SAR
+------------------------------------------------
+Total Collected Income        120.00 SAR
+
+DEBT RECORDED DURING THE MONTH
+------------------------------------------------
+Debt Recorded                  40.00 SAR
+
+CURRENT UNPAID DEBTS
+------------------------------------------------
+ID    Name            Phone                  Debt
+2     Noura           0502222222        40.00 SAR
+------------------------------------------------
+Total Unpaid Debt              40.00 SAR
