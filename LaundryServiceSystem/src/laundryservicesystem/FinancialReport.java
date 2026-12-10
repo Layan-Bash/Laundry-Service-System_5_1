@@ -5,10 +5,7 @@
  */
 package laundryservicesystem;
 
-/**
- *
- * @author ziadb
- */
+
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -18,7 +15,6 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/**
  * Core Function 4 - Financial Reporting.
  *
  * Use case "Review Reports" (actor: Manager):
@@ -27,12 +23,6 @@ import java.util.List;
  */
 public class FinancialReport {
 
-    /**
-     * Generates the monthly financial report from the orders in DataStore.
-     *
-     * @param month the month to report on (e.g. YearMonth.of(2026, 12))
-     * @return the monthly report, or null if month is null
-     */
     public MonthlyReport generateMonthlyReport(YearMonth month) {
 
         if (month == null) {
@@ -43,7 +33,7 @@ public class FinancialReport {
         double subscriptionIncome = 0;
         double debtRecorded = 0;
 
-        // 1. Total income of the month per payment method
+        // 1. Calculate direct orders and debts recorded
         for (Order order : DataStore.orders) {
 
             if (order == null
@@ -60,25 +50,39 @@ public class FinancialReport {
                 case DIRECT:
                     directIncome += order.getTotalAmount();
                     break;
-                case SUBSCRIPTION:
-                    subscriptionIncome += order.getTotalAmount();
-                    break;
+
                 case DEBT:
                     debtRecorded += order.getTotalAmount();
                     break;
+
+                case SUBSCRIPTION:
+                    // Already counted when the subscription was purchased
+                    break;
+
                 default:
                     break;
             }
         }
 
-        // 2. Total unpaid debt of all customers
+        // 2. Calculate subscription purchases during the month
+        for (Subscription s : DataStore.subscriptions) {
+
+            if (s == null || s.getPurchaseDate() == null) {
+                continue;
+            }
+
+            if (YearMonth.from(s.getPurchaseDate()).equals(month)) {
+                subscriptionIncome += s.getAmountPaid();
+            }
+        }
+
+        // 3. Calculate current unpaid debt
         double totalUnpaidDebt = 0;
 
         for (Customer c : getCustomersWithDebt()) {
             totalUnpaidDebt += -c.getAccountBalance();
         }
 
-        // 3. Build the report (money stored with two decimal places)
         return new MonthlyReport(
                 round2(directIncome),
                 round2(subscriptionIncome),
@@ -88,8 +92,7 @@ public class FinancialReport {
     }
 
     /**
-     * Returns all customers with an unpaid debt (negative balance),
-     * largest debt first.
+     * Returns all customers with unpaid debt, largest debt first.
      */
     public List<Customer> getCustomersWithDebt() {
 
@@ -101,11 +104,13 @@ public class FinancialReport {
             }
         }
 
-        // most negative balance (largest debt) first
         Collections.sort(debtors, new Comparator<Customer>() {
             @Override
             public int compare(Customer a, Customer b) {
-                return Double.compare(a.getAccountBalance(), b.getAccountBalance());
+                return Double.compare(
+                        a.getAccountBalance(),
+                        b.getAccountBalance()
+                );
             }
         });
 
@@ -113,7 +118,7 @@ public class FinancialReport {
     }
 
     /**
-     * Debt report as text (trackUnpaidDebts() in the class diagram).
+     * Returns the list of customers with unpaid debts.
      */
     public String trackUnpaidDebts() {
 
@@ -126,11 +131,13 @@ public class FinancialReport {
         StringBuilder sb = new StringBuilder();
 
         for (Customer c : debtors) {
-            sb.append(String.format("%-5d %-15s %-12s %10.2f SAR%n",
+            sb.append(String.format(
+                    "%-5d %-15s %-12s %10.2f SAR%n",
                     c.getCustomerId(),
                     c.getName(),
                     c.getPhoneNumber(),
-                    -c.getAccountBalance()));
+                    -c.getAccountBalance()
+            ));
         }
 
         return sb.toString();
@@ -147,9 +154,8 @@ public class FinancialReport {
             return "";
         }
 
-        double totalIncome = r.getDirectIncome()
-                + r.getSubscriptionIncome()
-                + r.getDebtRecorded();
+        double totalIncome
+                = r.getDirectIncome() + r.getSubscriptionIncome();
 
         StringBuilder sb = new StringBuilder();
         String line = "------------------------------------------------\n";
@@ -159,27 +165,50 @@ public class FinancialReport {
         sb.append("  Month: ").append(month).append("\n");
         sb.append("================================================\n\n");
 
-        sb.append("INCOME BY PAYMENT METHOD\n").append(line);
-        sb.append(String.format("%-25s %10.2f SAR%n", "Direct", r.getDirectIncome()));
-        sb.append(String.format("%-25s %10.2f SAR%n", "Subscription", r.getSubscriptionIncome()));
-        sb.append(String.format("%-25s %10.2f SAR%n", "Debt (recorded)", r.getDebtRecorded()));
-        sb.append(line);
-        sb.append(String.format("%-25s %10.2f SAR%n%n", "Total", round2(totalIncome)));
+        sb.append("COLLECTED INCOME BY PAYMENT METHOD\n").append(line);
 
-        sb.append("UNPAID DEBTS\n").append(line);
-        sb.append(String.format("%-5s %-15s %-12s %14s%n", "ID", "Name", "Phone", "Debt"));
+        sb.append(String.format(
+                "%-25s %10.2f SAR%n",
+                "Direct", r.getDirectIncome()
+        ));
+        sb.append(String.format(
+                "%-25s %10.2f SAR%n",
+                "Subscription Purchases", r.getSubscriptionIncome()
+        ));
+        sb.append(line);
+
+        sb.append(String.format(
+                "%-25s %10.2f SAR%n%n",
+                "Total Collected Income", round2(totalIncome)
+        ));
+
+        sb.append("DEBT RECORDED DURING THE MONTH\n").append(line);
+
+        sb.append(String.format(
+                "%-25s %10.2f SAR%n%n",
+                "Debt Recorded", r.getDebtRecorded()
+        ));
+
+        sb.append("CURRENT UNPAID DEBTS\n").append(line);
+
+        sb.append(String.format(
+                "%-5s %-15s %-12s %14s%n",
+                "ID", "Name", "Phone", "Debt"
+        ));
+
         sb.append(trackUnpaidDebts());
         sb.append(line);
-        sb.append(String.format("%-25s %10.2f SAR%n", "Total unpaid debt", r.getTotalUnpaidDebt()));
+
+        sb.append(String.format(
+                "%-25s %10.2f SAR%n",
+                "Total Unpaid Debt", r.getTotalUnpaidDebt()
+        ));
 
         return sb.toString();
     }
 
     /**
-     * Saves the monthly report to an output file,
-     * e.g. financial_report_2026-12.txt
-     *
-     * @return the file name, or null if the month is null or saving failed
+     * Saves the monthly report to an output file.
      */
     public String saveReportToFile(YearMonth month) {
 
@@ -189,8 +218,11 @@ public class FinancialReport {
 
         String fileName = "financial_report_" + month + ".txt";
 
-        try (PrintWriter out = new PrintWriter(new FileWriter(fileName))) {
+        try (PrintWriter out
+                = new PrintWriter(new FileWriter(fileName))) {
+
             out.print(reportToText(month));
+
         } catch (IOException e) {
             return null;
         }
@@ -198,7 +230,6 @@ public class FinancialReport {
         return fileName;
     }
 
-    // Rounds money to two decimal places
     private double round2(double value) {
         return Math.round(value * 100.0) / 100.0;
     }

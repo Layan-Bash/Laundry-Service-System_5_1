@@ -49,7 +49,12 @@ public class SubscriptionManagement {
         if (customer == null) {
             return null;
         }
-
+        
+        // Do not allow customers with overdue debt to purchase a new subscription
+        if (customer.hasOverdueDebt(purchaseDate)) {
+            return null;
+        }
+        
         // Subscription ends exactly 3 months after the purchase date
         LocalDate expiryDate = purchaseDate.plusMonths(3);
 

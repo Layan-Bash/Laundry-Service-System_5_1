@@ -54,6 +54,13 @@ public class FinancialReportTest {
 
         // November 2026 order (must NOT be counted in December)
         addOrder(6, 1, 100, PaymentMethod.DIRECT, LocalDate.of(2026, 11, 30));
+        
+        DataStore.subscriptions.add(new Subscription(
+                1, 1,
+                LocalDate.of(2026, 12, 10),
+                200, 200,
+                LocalDate.of(2027, 3, 10)
+        ));
 
         financialReport = new FinancialReport();
     }
@@ -75,9 +82,10 @@ public class FinancialReportTest {
 // Test 2: Subscription income of the month
     @Test
     public void testSubscriptionIncome() {
-        MonthlyReport report = financialReport.generateMonthlyReport(DECEMBER);
+        MonthlyReport report
+                = financialReport.generateMonthlyReport(DECEMBER);
 
-        assertEquals(30.0, report.getSubscriptionIncome(), 0.01);
+        assertEquals(200.0, report.getSubscriptionIncome(), 0.01);
     }
 
 // Test 3: Debt recorded during the month
@@ -157,6 +165,41 @@ public class FinancialReportTest {
         File file = new File(fileName);
         assertTrue(file.exists());
         assertTrue(file.length() > 0);
+    }
+   
+    // Test 11: Debt is not included in total collected income
+    @Test
+    public void testDebtNotIncludedInCollectedIncome() {
+        String reportText = financialReport.reportToText(DECEMBER);
+
+        assertTrue(reportText.contains("Total Collected Income"));
+        assertTrue(reportText.contains("265.50 SAR"));
+
+        assertTrue(reportText.contains("Debt Recorded"));
+        assertTrue(reportText.contains("155.00 SAR"));
+    }
+    
+    // Test 12: Subscription purchased in December is not counted in January
+    @Test
+    public void testSubscriptionIncomeNotCountedInNextMonth() {
+        MonthlyReport report = financialReport.generateMonthlyReport(
+                YearMonth.of(2027, 1)
+        );
+
+        assertEquals(0.0, report.getSubscriptionIncome(), 0.01);
+    }
+    
+    // Test 13: Report contains all required financial sections
+    @Test
+    public void testReportContainsRequiredSections() {
+        String reportText = financialReport.reportToText(DECEMBER);
+
+        assertTrue(reportText.contains("COLLECTED INCOME BY PAYMENT METHOD"));
+        assertTrue(reportText.contains("DEBT RECORDED DURING THE MONTH"));
+        assertTrue(reportText.contains("CURRENT UNPAID DEBTS"));
+        assertTrue(reportText.contains("Total Unpaid Debt"));
+        assertTrue(reportText.contains("Reem"));
+        assertTrue(reportText.contains("Noura"));
     }
 
 }

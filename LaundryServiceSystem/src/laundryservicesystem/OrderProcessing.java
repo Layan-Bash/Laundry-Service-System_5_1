@@ -5,10 +5,6 @@
  */
 package laundryservicesystem;
 
-/**
- *
- * @author ziadb
- */
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +18,26 @@ public class OrderProcessing {
             OrderType orderType,
             LocalDate expectedPickupDate) {
 
+        return createOrder(
+                customerId,
+                details,
+                paymentMethod,
+                orderType,
+                expectedPickupDate,
+                LocalDate.now()
+        );
+    }
+    
+    // Create an order using a specified date
+    public Order createOrder(
+            int customerId,
+            List<OrderDetail> details,
+            PaymentMethod paymentMethod,
+            OrderType orderType,
+            LocalDate expectedPickupDate,
+            LocalDate today) {
+
+        // 1. Validate input
         if (details == null || details.isEmpty()
                 || paymentMethod == null
                 || orderType == null
@@ -30,7 +46,8 @@ public class OrderProcessing {
             return null;
         }
 
-        if (expectedPickupDate.isBefore(LocalDate.now())) {
+        // Pickup date cannot be before the order date
+        if (expectedPickupDate.isBefore(today)) {
             return null;
         }
 
@@ -101,7 +118,8 @@ public class OrderProcessing {
                 = balanceAdjustment.adjustBalance(
                         customerId,
                         totalAmount,
-                        paymentMethod
+                        paymentMethod,
+                        today
                 );
 
         if (!paymentSuccessful) {
@@ -114,7 +132,7 @@ public class OrderProcessing {
         Order newOrder = new Order(
                 orderId,
                 customerId,
-                LocalDate.now(),
+                today,
                 totalAmount,
                 "Pending",
                 paymentMethod,

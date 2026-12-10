@@ -119,23 +119,44 @@ public class OrderProcessingTest {
         assertNull(order);
     }
 
-// Test 5: Customer with Existing Debt
+    // Test 5: Customer with Overdue Debt
     @Test
-    public void testCustomerWithExistingDebt() {
-        DataStore.customers.get(0).setAccountBalance(-20);
+    public void testCustomerWithOverdueDebt() {
+        LocalDate debtDate = LocalDate.of(2026, 12, 10);
+        DataStore.customers.get(0).setAccountBalance(-20, debtDate);
 
         List<OrderDetail> details = new ArrayList<>();
         details.add(new OrderDetail(102, 1, 0));
 
         Order order = orderProcessing.createOrder(
                 1, details, PaymentMethod.DIRECT,
-                OrderType.NORMAL, LocalDate.now().plusDays(2)
+                OrderType.NORMAL,
+                LocalDate.of(2027, 1, 3),
+                LocalDate.of(2027, 1, 1)
         );
 
         assertNull(order);
     }
+    
+    // Test 6: Customer Can Order During the Same Debt Month
+    @Test
+    public void testCustomerCanOrderDuringDebtMonth() {
+        LocalDate debtDate = LocalDate.of(2026, 12, 10);
+        DataStore.customers.get(0).setAccountBalance(-20, debtDate);
 
-// Test 6: Non-existing Customer
+        List<OrderDetail> details = new ArrayList<>();
+        details.add(new OrderDetail(102, 1, 0));
+
+        Order order = orderProcessing.createOrder(
+                1, details, PaymentMethod.DIRECT,
+                OrderType.NORMAL,
+                LocalDate.of(2026, 12, 15),
+                LocalDate.of(2026, 12, 12)
+        );
+
+        assertNotNull(order);
+    }
+    // Test 7: Non-existing Customer
     @Test
     public void testNonExistingCustomer() {
         List<OrderDetail> details = new ArrayList<>();
@@ -149,7 +170,7 @@ public class OrderProcessingTest {
         assertNull(order);
     }
 
-// Test 7: Non-existing Service
+    // Test 8: Non-existing Service
     @Test
     public void testNonExistingService() {
         List<OrderDetail> details = new ArrayList<>();
@@ -163,7 +184,7 @@ public class OrderProcessingTest {
         assertNull(order);
     }
 
-// Test 8: Zero Quantity
+    // Test 9: Zero Quantity
     @Test
     public void testZeroQuantity() {
         List<OrderDetail> details = new ArrayList<>();
@@ -177,7 +198,7 @@ public class OrderProcessingTest {
         assertNull(order);
     }
 
-// Test 9: Empty Order Details
+    // Test 10: Empty Order Details
     @Test
     public void testEmptyOrderDetails() {
         List<OrderDetail> details = new ArrayList<>();
@@ -190,7 +211,7 @@ public class OrderProcessingTest {
         assertNull(order);
     }
 
-// Test 10: Past Pickup Date
+    // Test 11: Past Pickup Date
     @Test
     public void testPastPickupDate() {
         List<OrderDetail> details = new ArrayList<>();
@@ -204,43 +225,5 @@ public class OrderProcessingTest {
         assertNull(order);
 
     }
-    
-//    public OrderProcessingTest() {
-//    }
-//    
-//    @BeforeClass
-//    public static void setUpClass() {
-//    }
-//    
-//    @AfterClass
-//    public static void tearDownClass() {
-//    }
-//    
-//    @Before
-//    public void setUp() {
-//    }
-//    
-//    @After
-//    public void tearDown() {
-//    }
-//
-//    /**
-//     * Test of createOrder method, of class OrderProcessing.
-//     */
-//    @Test
-//    public void testCreateOrder() {
-//        System.out.println("createOrder");
-//        int customerId = 0;
-//        List<OrderDetail> details = null;
-//        PaymentMethod paymentMethod = null;
-//        OrderType orderType = null;
-//        LocalDate expectedPickupDate = null;
-//        OrderProcessing instance = new OrderProcessing();
-//        Order expResult = null;
-//        Order result = instance.createOrder(customerId, details, paymentMethod, orderType, expectedPickupDate);
-//        assertEquals(expResult, result);
-//        // TODO review the generated test code and remove the default call to fail.
-//        fail("The test case is a prototype.");
-//    }
     
 }

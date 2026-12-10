@@ -158,5 +158,20 @@ public class SubscriptionManagementTest {
         assertEquals(2, lines.size()); // header + 1 subscription
         assertEquals("1,1,2027-01-15,300.0,300.0,2027-04-15", lines.get(1));
     }
+    
+    // Test 12: Customer with overdue debt cannot purchase a subscription
+    @Test
+    public void testPurchaseSubscription_withOverdueDebt() {
+        LocalDate debtDate = LocalDate.of(2026, 12, 10);
+
+        DataStore.customers.get(0).setAccountBalance(-20, debtDate);
+
+        Subscription result = instance.purchaseSubscription(
+                1, 300, LocalDate.of(2027, 1, 1)
+        );
+
+        assertNull(result);
+        assertEquals(0, DataStore.subscriptions.size());
+    }
 
 }

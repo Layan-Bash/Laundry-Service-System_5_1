@@ -1,4 +1,9 @@
-Sara balance: 0.0
-Sara subscription credit: 60.0
-Noura balance: -70.0
-Reem balance: -40.0
+===== Balance Adjustment Results =====
+
+CUSTOMER BALANCES
+Sara | Balance: 0.0 SAR
+Noura | Balance: -40.0 SAR
+Reem | Balance: 0.0 SAR
+
+SUBSCRIPTION CREDITS
+Customer ID: 1 | Remaining Credit: 70.0 SAR

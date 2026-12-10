@@ -69,13 +69,32 @@ public class BalanceAdjustmentTest {
     }
 
     @Test
-    public void testNegativeBalanceBlocksNewOrders() {
-        customer.setAccountBalance(-70);
-        assertFalse(ba.adjustBalance(1, 10, PaymentMethod.DIRECT));
-        assertFalse(ba.adjustBalance(1, 10, PaymentMethod.DEBT));
-        assertEquals(-70, customer.getAccountBalance(), 0.001);
-    }
+    public void testOverdueDebtBlocksAllPaymentMethods() {
+        LocalDate debtDate = LocalDate.of(2026, 12, 10);
+        LocalDate today = LocalDate.of(2027, 1, 1);
 
+        customer.setAccountBalance(-70, debtDate);
+
+        Subscription s = addSubscription(
+                100, LocalDate.of(2027, 4, 1)
+        );
+
+        assertFalse(ba.adjustBalance(
+                1, 10, PaymentMethod.DIRECT, today
+        ));
+
+        assertFalse(ba.adjustBalance(
+                1, 10, PaymentMethod.DEBT, today
+        ));
+
+        assertFalse(ba.adjustBalance(
+                1, 10, PaymentMethod.SUBSCRIPTION, today
+        ));
+
+        assertEquals(-70, customer.getAccountBalance(), 0.001);
+        assertEquals(100, s.getCreditBalance(), 0.001);
+    }
+    
     @Test
     public void testSubscriptionDeductsCredit() {
         Subscription s = addSubscription(100, LocalDate.now().plusMonths(3));

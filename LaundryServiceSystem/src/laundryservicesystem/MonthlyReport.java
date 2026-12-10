@@ -5,10 +5,6 @@
  */
 package laundryservicesystem;
 
-/**
- *
- * @author ziadb
- */
 public class MonthlyReport {
     private double directIncome;
     private double subscriptionIncome;
